@@ -168,41 +168,37 @@ gtag('config', 'G-N8MS3M4K7Y');
 <div class="preloader-emblem"><div class="preloader-line">САША</div><div class="preloader-line preloader-line-sub">БЕЛЫЙ</div></div>
 <div class="preloader-tagline">МОНТАЖ ОТОПЛЕНИЯ В САНКТ-ПЕТЕРБУРГЕ</div>
 </div>
-<!-- ==================== ЧАТ-АССИСТЕНТ "САША БЕЛЫЙ" ==================== -->
-<aside aria-label="Быстрая связь">
+<!-- Быстрая связь с Сашей и его помощником -->
+<aside class="chat-widget" aria-label="Быстрая связь">
 <a href="tel:+79119245425" class="call-fab" id="callFab" aria-label="Позвонить">
 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
 </a>
-<div class="chat-fab" id="chatFab" role="button" tabindex="0" aria-label="Открыть чат" onclick="toggleChat()">
-<svg id="chatIconOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-<svg id="chatIconClose" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-<div class="chat-badge" id="chatBadge">1</div>
-</div>
-<div class="chat-window" id="chatWindow">
+<button type="button" class="chat-fab" id="chatFab" aria-expanded="false" aria-controls="chatWindow" onclick="toggleChat()">
+<svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+<span id="chatFabLabel">Спросить Василия</span>
+</button>
+<section class="chat-window" id="chatWindow" aria-labelledby="chatName" tabindex="-1" hidden>
 <div class="chat-header">
-<div class="chat-avatar" style="background: none; padding: 0;">
-<img decoding="async" height="400" width="400" src="logos/sasha_logo.webp" alt="Василий" style="width: 50px; height: 50px; object-fit: cover;">
-<div class="online-dot"></div>
-</div>
+<img class="chat-avatar" decoding="async" height="44" width="44" src="logos/sasha_logo.webp" alt="">
 <div class="chat-header-info">
-<p class="chat-name">Инженер Василий</p>
-<p>Онлайн • Отвечает за 30 сек</p>
+<p class="chat-name" id="chatName">Василий</p>
+<p>Виртуальный помощник Саши</p>
 </div>
 </div>
-<div class="chat-messages" id="chatMessages"></div>
+<div class="chat-messages" id="chatMessages" role="log" aria-label="Переписка с Василием"></div>
 <div class="chat-quick-actions" id="chatQuickActions">
-<button class="chat-quick-btn" onclick="sendQuickMsg('Сколько стоит тёплый пол?')">Цена ТП</button>
+<button class="chat-quick-btn" onclick="sendQuickMsg('Сколько стоит тёплый пол?', botResponses.prices.floor)">Цена тёплого пола</button>
 <button class="chat-quick-btn" onclick="sendQuickMsg('Какие радиаторы лучше?')">Радиаторы</button>
 <button class="chat-quick-btn" onclick="sendQuickMsg('Нужен расчёт котельной')">Котельная</button>
-<button class="chat-quick-btn" onclick="sendQuickMsg('Хочу консультацию')">Звонок</button>
+<a class="chat-quick-btn chat-call" href="tel:+79119245425">Позвонить Саше</a>
 </div>
-<div class="chat-input-area">
-<input aria-label="Напишите сообщение..." type="text" class="chat-input" id="chatInput" placeholder="Напишите сообщение..." onkeypress="if(event.key==='Enter')sendMsg()">
-<button class="chat-send-btn" aria-label="Отправить сообщение" onclick="sendMsg()">
+<form class="chat-input-area" onsubmit="event.preventDefault(); sendMsg()">
+<input aria-label="Сообщение Василию" type="text" class="chat-input" id="chatInput" placeholder="Ваш вопрос">
+<button type="submit" class="chat-send-btn" aria-label="Отправить сообщение">
 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
 </button>
-</div>
-</div>
+</form>
+</section>
 </aside>
 <!-- Кастомный курсор -->
 <div class="cursor-dot" id="cursorDot"></div>
@@ -1314,7 +1310,11 @@ if (document.hidden) { v.pause(); } else { v.play().catch(function () {}); }
 </div>
 <script>
 (function () {
-try { if (!localStorage.getItem('sb_cookie_ok')) { document.getElementById('cookieBar').style.display = 'flex'; } } catch (e) {}
+var bar = document.getElementById('cookieBar');
+try { if (!localStorage.getItem('sb_cookie_ok')) { bar.style.display = 'flex'; } } catch (e) {}
+new ResizeObserver(function () {
+document.documentElement.style.setProperty('--chat-cookie-height', bar.offsetHeight + 'px');
+}).observe(bar);
 })();
 function acceptCookies() {
 try { localStorage.setItem('sb_cookie_ok', '1'); } catch (e) {}

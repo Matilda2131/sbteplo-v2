@@ -1150,58 +1150,56 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
     }
 });
 
-// ==================== ЧАТ-АССИСТЕНТ "ИНЖЕНЕР АФОНЯ" ====================
-let chatOpen = false;
-let userMessages = [];
-let chatHistory = [];
+// ==================== ЧАТ С ВАСИЛИЕМ ====================
+const chatHistory = [];
 // Backend proxy URL (Render) — чат идёт через сервер, ключ не в браузере
 const BACKEND_URL = 'https://sbteplo-backend.onrender.com';
 
 const botResponses = {
-    greeting: [
-        'Привет! Я Василий из «Отопления от Саши Белого». Помогу с отоплением, водоснабжением или канализацией.',
-        'Здравствуйте! Я Василий. Могу рассчитать стоимость, подобрать оборудование или объяснить, как работает система.'
-    ],
+    greeting: 'Я Василий, виртуальный помощник Саши. Подскажу цены и что входит в монтаж.',
     prices: {
-        floor: 'Тёплый пол ПРЕМИУМ:\n• Работа: от 1500₽/м²\n• С материалом: от 2500₽/м²\n• Труба Rehau/Uponor PEX-a (гарантия 50 лет)\n• Коллектор, стяжка, утеплитель\n• Монтаж: 1-2 дня\n• Гарантия: 5 лет\n\nДля дома 100м²: работа ~150к₽, материалы ~100к₽, итого ~250к₽',
-        radiator: 'Радиаторы:\n• Биметалл: 12000-18000₽/шт\n• Алюминий: 8000-12000₽/шт\n• Дизайн: от 45000₽\n• Монтаж: 3000-5000₽/шт\n\nДля дома 5 помещений: ~100-150к₽',
-        boiler: 'Котельная ПРЕМИУМ:\n• От 150000₽\n• Включает: котёл Baxi/Buderus/Viessmann, насосы Grundfos, автоматику, монтаж\n• Проектирование и пусконаладка\n• Монтаж: 3-5 дней\n\nДля дома 150м²: котёл 25кВт ~150000₽',
-        water: 'Водоснабжение:\n• От 3000₽/точка\n• Коллекторная разводка\n• Бойлер косвенного нагрева\n• Рециркуляция обеспечивает горячую воду сразу\n\nДля дома 5 точек: ~50-80к₽',
-        filter: 'Фильтры:\n• Механический: 12000₽\n• Обратный осмос: 25000₽\n• Автоматическая станция: 95000₽\n\nПодбираем под качество воды.',
-        sewage: 'Канализация:\n• Центральная: от 95000₽\n• Септик: от 220000₽\n• Автономная станция: от 420000₽\n\nВсё включено: трубы, земля, подключение.'
+        floor: 'Водяной тёплый пол с материалом: от 2 500 ₽/м². Если материал ваш, только работа: от 1 200 ₽/м².',
+        radiator: 'Радиатор с установкой: от 10 000 ₽ за штуку.',
+        boiler: 'Котельная под ключ: от 150 000 ₽.',
+        water: 'Водоснабжение дома: от 80 000 ₽.',
+        sewage: 'Канализация: от 60 000 ₽.'
     },
-    about: 'Компания «Отопление от Саши Белого», работаем в СПб и Ленинградской области.\n\nГарантия 5 лет.\nПремиум-материалы: Rehau, Uponor, Baxi, Buderus, Grundfos, Viessmann.\nПолный цикл работ: от проекта до сдачи.\nБесплатная консультация по телефону.\n\nСаша Белый — 40 лет в спорте.',
-    contact: 'Телефон: +7 (911) 924-54-25.\n\nМогу рассчитать стоимость прямо здесь. Опиши дом или позвони, ответим за 2 минуты.',
-    calc: 'Калькулятор на сайте поможет рассчитать стоимость. Также можно описать параметры дома здесь. Сколько комнат и какое отопление интересует?'
+    about: 'Саша с бригадой монтирует отопление, водоснабжение и канализацию в частных домах Петербурга и Ленобласти.',
+    contact: 'Саше можно позвонить по номеру +7 911 924-54-25 с 08:00 до 22:00, без выходных.',
+    visit: 'Выезд на замер стоит 10 000 ₽. Если закажете монтаж, эта сумма войдёт в смету.',
+    warranty: 'Гарантия на монтаж: 5 лет. Условия гарантии на оборудование указаны в документах производителя.',
+    calc: 'В калькуляторе на главной можно прикинуть стоимость по параметрам дома. Точную смету составит Саша после замера.'
 };
 
 const keywords = {
     price: ['цена', 'стоимость', 'сколько', 'бюджет', 'деньги', 'оплата', 'расчёт', 'смета'],
-    floor: ['тёплый пол', 'теплый пол', 'тп', 'полы', 'тёплые', 'теплые'],
-    radiator: ['радиатор', 'батарея', 'батареи', 'радиаторы', 'отопление'],
-    boiler: ['котёл', 'котел', 'котельная', 'котлы', 'автономное'],
+    floor: ['тёплый пол', 'теплый пол', 'тёплого пола', 'теплого пола', 'тёплые полы', 'теплые полы', 'водяной пол', 'водяного пола'],
+    radiator: ['радиатор', 'батаре'],
+    boiler: ['котёл', 'котел', 'котла', 'котлы'],
     water: ['водоснабжение', 'вода', 'водопровод', 'горячая вода', 'гвс', 'хвс'],
     filter: ['фильтр', 'фильтры', 'водоподготовка', 'очистка', 'умягчение'],
-    sewage: ['канализация', 'септик', 'стоки', 'слив', 'отведение', 'утилизация'],
+    sewage: ['канализац', 'септик', 'стоки', 'слив', 'водоотведение'],
     about: ['о вас', 'кто вы', 'расскажите', 'история', 'опыт'],
-    contact: ['телефон', 'звонок', 'связаться', 'перезвоните', 'контакт', 'номер'],
+    contact: ['телефон', 'звон', 'связаться', 'контакт', 'номер', 'часы работы', 'когда работаете'],
     calc: ['калькулятор', 'рассчитать', 'расчёт', 'смету', 'смета']
 };
 
 function toggleChat() {
-    chatOpen = !chatOpen;
-    document.getElementById('chatWindow').classList.toggle('open', chatOpen);
-    document.getElementById('chatFab').classList.toggle('active', chatOpen);
-    document.getElementById('chatIconOpen').style.display = chatOpen ? 'none' : 'block';
-    document.getElementById('chatIconClose').style.display = chatOpen ? 'block' : 'none';
-    document.getElementById('chatBadge').style.display = 'none';
-    
-    if (chatOpen && document.getElementById('chatMessages').children.length === 0) {
-        setTimeout(() => {
-            addBotMsg(botResponses.greeting[Math.floor(Math.random() * botResponses.greeting.length)]);
-        }, 500);
+    const panel = document.getElementById('chatWindow');
+    const button = document.getElementById('chatFab');
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    button.setAttribute('aria-expanded', String(opening));
+    document.getElementById('chatFabLabel').textContent = opening ? 'Закрыть чат' : 'Спросить Василия';
+    if (opening && !document.getElementById('chatMessages').childElementCount) {
+        addBotMsg(botResponses.greeting);
     }
+    (opening ? panel : button).focus({ preventScroll: true });
 }
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.getElementById('chatWindow').hidden) toggleChat();
+});
 
 function addBotMsg(text) {
     const msgDiv = document.createElement('div');
@@ -1216,7 +1214,6 @@ function addUserMsg(text) {
     msgDiv.className = 'chat-msg user';
     msgDiv.textContent = text;
     document.getElementById('chatMessages').appendChild(msgDiv);
-    userMessages.push(text);
     scrollChat();
 }
 
@@ -1228,16 +1225,22 @@ function addSystemMsg(text) {
     scrollChat();
 }
 
+function setChatButtonsDisabled(disabled) {
+    document.querySelectorAll('#chatWindow button').forEach(button => { button.disabled = disabled; });
+}
+
 function showTyping() {
+    setChatButtonsDisabled(true);
     const typing = document.createElement('div');
     typing.className = 'typing-indicator';
     typing.id = 'typingIndicator';
-    typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div><span style="margin-left:8px;color:#fbbf24;font-size:14px;">Василий печатает...</span>';
+    typing.textContent = 'Василий готовит ответ…';
     document.getElementById('chatMessages').appendChild(typing);
     scrollChat();
 }
 
 function hideTyping() {
+    setChatButtonsDisabled(false);
     const typing = document.getElementById('typingIndicator');
     if (typing) typing.remove();
 }
@@ -1252,15 +1255,17 @@ function sendMsg() {
     const text = input.value.trim();
     if (!text) return;
     
-    addUserMsg(text);
     input.value = '';
-    
-    showTyping();
-    callAI(text);
+    sendQuickMsg(text);
 }
 
-function sendQuickMsg(text) {
+function sendQuickMsg(text, answer) {
     addUserMsg(text);
+    if (answer) {
+        chatHistory.push({ role: 'user', content: text }, { role: 'assistant', content: answer });
+        addBotMsg(answer);
+        return;
+    }
     showTyping();
     callAI(text);
 }
@@ -1271,9 +1276,10 @@ async function callAI(userText) {
     // Промпт короткий — детали на бэке. Экономим токены.
     const messages = chatHistory.slice(-4);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    let reply;
     try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 35000);
 
         const response = await fetch(BACKEND_URL + '/api/chat', {
             method: 'POST',
@@ -1282,62 +1288,45 @@ async function callAI(userText) {
             signal: controller.signal
         });
 
+        if (response.ok) {
+            const data = await response.json();
+            if (!data.fallback) reply = data.choices?.[0]?.message?.content;
+        }
+    } catch {
+        // При недоступности сервера ответим по справочнику сайта.
+    } finally {
         clearTimeout(timeoutId);
-        const data = await response.json();
         hideTyping();
-
-        if (data.choices && data.choices[0] && data.choices[0].message) {
-            const reply = data.choices[0].message.content;
-            chatHistory.push({ role: 'assistant', content: reply });
-            addBotMsg(reply);
-        } else {
-            addBotMsg(getFallbackResponse(userText));
-        }
-    } catch (err) {
-        hideTyping();
-        if (err.name === 'AbortError') {
-            addBotMsg('Ответ задерживается. Попробуй переформулировать или позвони: +7 (911) 924-54-25.');
-        } else {
-            addBotMsg(getFallbackResponse(userText));
-        }
     }
+    if (typeof reply !== 'string' || !reply.trim()) reply = getFallbackResponse(userText);
+    chatHistory.push({ role: 'assistant', content: reply });
+    addBotMsg(reply);
 }
 
 function getFallbackResponse(text) {
     const lower = text.toLowerCase();
-    if (matchKeywords(lower, keywords.sewage)) {
-        if (matchKeywords(lower, keywords.price)) return botResponses.prices.sewage;
-        return 'Канализация:\n• Центральная: от 95000₽\n• Септик: от 220000₽\n• Автономная станция: от 420000₽\n\nВсё включено: трубы, земля, подключение. Расскажи про участок — подберём вариант.';
-    }
-    if (matchKeywords(lower, keywords.price)) {
-        if (matchKeywords(lower, keywords.floor)) return botResponses.prices.floor;
-        if (matchKeywords(lower, keywords.radiator)) return botResponses.prices.radiator;
-        if (matchKeywords(lower, keywords.boiler)) return botResponses.prices.boiler;
-        if (matchKeywords(lower, keywords.water)) return botResponses.prices.water;
-        if (matchKeywords(lower, keywords.filter)) return botResponses.prices.filter;
-        return 'Наши цены (ПРЕМИУМ):\nТёплый пол: от 2500₽/м² с материалом\nРадиаторы: от 10000₽/шт\nКотельная: от 150000₽\nВодоснабжение: от 5000₽/точка\n\nМы работаем только с премиум-материалами. Сколько комнат?';
+    if (matchKeywords(lower, ['кто ты', 'вы человек', 'ты человек', 'ты бот', 'вы бот', 'виртуальный', 'что ты умеешь', 'о себе'])) return botResponses.greeting;
+    if (matchKeywords(lower, keywords.contact)) return botResponses.contact;
+    if (matchKeywords(lower, ['замер', 'выезд'])) return botResponses.visit;
+    if (lower.includes('гаранти')) return botResponses.warranty;
+    if (lower.includes('электрическ') && lower.includes('пол')) return 'Бригада Саши монтирует только водяные тёплые полы.';
+    if (matchKeywords(lower, keywords.filter)) return 'Фильтр подбирают по качеству воды. Цену конкретного комплекта подскажет Саша.';
+    for (const [service, price] of Object.entries(botResponses.prices)) {
+        if (matchKeywords(lower, keywords[service])) return price;
     }
     if (matchKeywords(lower, keywords.about)) return botResponses.about;
-    if (matchKeywords(lower, keywords.contact)) return botResponses.contact;
     if (matchKeywords(lower, keywords.calc)) return botResponses.calc;
-    if (matchKeywords(lower, ['привет', 'здравствуй', 'хай', 'hello', 'йо'])) return 'Привет! Я Василий, инженер-консультант. Помогу с отоплением, водоснабжением или канализацией.';
-    if (matchKeywords(lower, ['спасибо', 'thanks', 'пока', 'до свидания'])) return 'Рад помочь. Если появятся вопросы — пиши или звони: +7 (911) 924-54-25.';
-    if (matchKeywords(lower, ['ппр', 'полипропилен', 'пластик', 'дешёвые трубы', 'дешево'])) return 'Полипропилен — не для нас! Почему:\n\n1. Мы НЕ даём гарантию на ППР-монтаж\n2. ППР хрупкий, трескается от ударов и перепадов температур\n3. Соединения пайкой — слабое место, протечки через 3-5 лет\n4. Нет гибкости, нельзя обходить препятствия\n5. Заказчик потом платит дважды, сначала дёшево, потом переделывать\n\nМы работаем с Rehau/Uponor PEX-a, гарантия производителя 50 лет. На монтажные работы гарантия 5 лет.';
+    if (matchKeywords(lower, keywords.price)) return Object.values(botResponses.prices).join('\n');
+    if (matchKeywords(lower, ['привет', 'здравствуй', 'hello'])) return botResponses.greeting;
+    if (matchKeywords(lower, ['спасибо', 'thanks', 'пока', 'до свидания'])) return 'Рад помочь!';
+    if (matchKeywords(lower, ['ппр', 'полипропилен', 'пластик', 'дешёвые трубы'])) return 'Для водяного тёплого пола бригада использует трубы Rehau или Uponor. ' + botResponses.warranty;
     if (matchKeywords(lower, ['как дела', 'что нового', 'чем занимаешься'])) return 'Помогаю клиентам с отоплением, водоснабжением и канализацией. Есть вопросы по дому?';
-    if (matchKeywords(lower, ['кто ты', 'что ты умеешь', 'расскажи о себе'])) return 'Я Василий из «Отопления от Саши Белого». Помогу рассчитать стоимость, подобрать оборудование или объяснить, как работает система.';
-    return 'Могу помочь с отоплением, водоснабжением или канализацией. Расскажи подробнее или позвони: +7 (911) 924-54-25.';
+    return 'Могу подсказать цены на отопление, воду и канализацию. Для консультации по вашему дому нажмите «Позвонить Саше».';
 }
 
 function matchKeywords(text, keywordsArray) {
     return keywordsArray.some(kw => text.includes(kw));
 }
-
-// Приветствие через 3 секунды
-setTimeout(() => {
-    if (!chatOpen) {
-        document.getElementById('chatBadge').style.display = 'flex';
-    }
-}, 3000);
 
 // ==================== МОДАЛЬНОЕ ОКНО СТАТЕЙ ====================
 const articles = {
