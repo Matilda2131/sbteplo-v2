@@ -1133,6 +1133,7 @@ gtag('config', 'G-N8MS3M4K7Y');
 <div class="grid lg:grid-cols-5 gap-10">
 <div class="lg:col-span-3 glass-card rounded-3xl p-8 md:p-10 reveal-left">
 <form id="leadFormCalc" action="https://sbteplo-backend.onrender.com/api/lead" method="POST" class="space-y-6">
+<p class="text-dark-300">Для заявки нужны имя, телефон, город или район и тип объекта. Точный адрес и время прибытия уточнит инженер. Желаемую дату и интервал можно не выбирать.</p>
 <div class="grid md:grid-cols-2 gap-6">
 <div class="form-group">
 <input type="text" id="formNameCalc" name="name" placeholder=" " class="premium-input" autocomplete="name" maxlength="100" required>
@@ -1147,8 +1148,9 @@ gtag('config', 'G-N8MS3M4K7Y');
 <textarea id="formCommentCalc" name="message" rows="4" class="premium-input resize-none" placeholder="Опишите ваш объект или прикрепите ссылку на проект..." aria-label="Комментарий к заявке"></textarea>
 </div>
 <div>
-<label for="formAddressCalc" class="text-dark-200 font-semibold block mb-3">Адрес или населённый пункт</label>
-<input id="formAddressCalc" name="address" type="text" autocomplete="street-address" maxlength="250" class="premium-input" required>
+<label for="formAddressCalc" class="text-dark-200 font-semibold block mb-3">Город, район или населённый пункт</label>
+<input id="formAddressCalc" name="address" type="text" autocomplete="address-level2" maxlength="250" class="premium-input" aria-describedby="formLocationHelp" placeholder="Например: Всеволожск или Гатчинский район" required>
+<p id="formLocationHelp" class="text-dark-400 text-sm mt-2">Достаточно города, района или населённого пункта в Санкт-Петербурге и Ленинградской области. Улицу и номер дома указывать не нужно: точный адрес уточнит инженер при подтверждении выезда.</p>
 </div>
 <div>
 <label for="formObjectCalc" class="text-dark-200 font-semibold block mb-3">Тип объекта</label>
@@ -1163,8 +1165,9 @@ gtag('config', 'G-N8MS3M4K7Y');
 <p id="visitRequestHelp" class="text-dark-400 text-sm mb-3">Выберите одну из ближайших будних дат по графику. Это заявка, не окончательная запись: занятость инженера и точное время прибытия подтвердим после обращения. Выезд на замер стоит 10 000 ₽, при заказе монтажа сумма засчитывается в смету.</p>
 <div class="grid md:grid-cols-2 gap-6">
 <div><label for="formVisitDateCalc" class="text-dark-200 block mb-3">Желаемая дата выезда</label><select id="formVisitDateCalc" name="visit_date" class="premium-select"><option value="">Согласовать дату с инженером</option></select></div>
-<div><label for="formVisitTimeCalc" class="text-dark-200 block mb-3">Время выездов</label><select id="formVisitTimeCalc" name="visit_time" class="premium-select"><option>10:00–17:00 (МСК)</option></select></div>
+<div><label for="formVisitTimeCalc" class="text-dark-200 block mb-3">Предпочтительный интервал (МСК)</label><select id="formVisitTimeCalc" name="visit_time" class="premium-select" aria-describedby="visitIntervalHelp"><option value="">Согласовать с инженером</option><option>10:00–12:00</option><option>12:00–14:00</option><option>14:00–16:00</option><option>16:00–17:00</option></select></div>
 </div>
+<p id="visitIntervalHelp" class="text-dark-400 text-sm mt-2">Интервалы показывают удобное для вас время в пределах графика выездов, а не свободные места в календаре. Выбор не бронирует время. Инженер проверит занятость и подтвердит интервал либо предложит другой.</p>
 </fieldset>
 <input type="hidden" name="_subject" value="Новая заявка с сайта">
 <input type="hidden" name="form" value="Калькулятор">
