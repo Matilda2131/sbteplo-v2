@@ -95,10 +95,12 @@
 "priceCurrency": "RUB",
 "url": "https://sbteplo.ru/#contact",
 "description": "Выезд стоит 10 000 ₽ и засчитывается в смету при заказе монтажа. Дату и время подтверждает инженер.",
-"itemOffered": {"@type": "Service", "name": "Выезд инженера на замер в Санкт-Петербурге и Ленинградской области"}
+"itemOffered": {"@type": "Service", "name": "Выезд инженера на замер в Санкт-Петербурге и Ленинградской области", "hoursAvailable": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "17:00", "description": "Московское время. Выезд по предварительной заявке и подтверждению инженера."}}
 },
 {
 "@type": "Offer",
+"priceCurrency": "RUB",
+"priceSpecification": {"@type": "UnitPriceSpecification", "minPrice": "2500", "priceCurrency": "RUB", "unitText": "м²", "description": "От 2 500 ₽/м² с материалами бригады и монтажом. Точная сумма по смете."},
 "itemOffered": {
 "@type": "Service",
 "name": "Монтаж теплых полов"
@@ -106,6 +108,8 @@
 },
 {
 "@type": "Offer",
+"priceCurrency": "RUB",
+"priceSpecification": {"@type": "UnitPriceSpecification", "minPrice": "10000", "priceCurrency": "RUB", "unitText": "шт", "description": "От 10 000 ₽ за радиатор с монтажом. Точная сумма по смете."},
 "itemOffered": {
 "@type": "Service",
 "name": "Монтаж радиаторов отопления"
@@ -113,6 +117,8 @@
 },
 {
 "@type": "Offer",
+"priceCurrency": "RUB",
+"priceSpecification": {"@type": "PriceSpecification", "minPrice": "150000", "priceCurrency": "RUB", "description": "Котельная под ключ от 150 000 ₽. Точная комплектация и сумма по смете."},
 "itemOffered": {
 "@type": "Service",
 "name": "Монтаж котельной"
@@ -120,6 +126,8 @@
 },
 {
 "@type": "Offer",
+"priceCurrency": "RUB",
+"priceSpecification": {"@type": "PriceSpecification", "minPrice": "80000", "priceCurrency": "RUB", "description": "Водоснабжение от 80 000 ₽. Точная сумма по смете."},
 "itemOffered": {
 "@type": "Service",
 "name": "Монтаж водоснабжения"
@@ -1150,11 +1158,12 @@ gtag('config', 'G-N8MS3M4K7Y');
 </select>
 </div>
 <fieldset aria-describedby="visitRequestHelp">
-<legend class="text-dark-200 font-semibold mb-3">Желаемое время выезда</legend>
-<p id="visitRequestHelp" class="text-dark-400 text-sm mb-3">Это заявка, не окончательная запись. Свободное время и возможность выезда по вашему адресу инженер подтвердит после обращения. Выезд на замер стоит 10 000 ₽, при заказе монтажа сумма засчитывается в смету.</p>
+<legend class="text-dark-200 font-semibold mb-3">Расписание выездов инженера</legend>
+<p class="text-dark-200 font-semibold mb-3">Понедельник–пятница, 10:00–17:00 по московскому времени. Суббота и воскресенье: выездов нет.</p>
+<p id="visitRequestHelp" class="text-dark-400 text-sm mb-3">Выберите одну из ближайших будних дат по графику. Это заявка, не окончательная запись: занятость инженера и точное время прибытия подтвердим после обращения. Выезд на замер стоит 10 000 ₽, при заказе монтажа сумма засчитывается в смету.</p>
 <div class="grid md:grid-cols-2 gap-6">
-<div><label for="formVisitDateCalc" class="text-dark-200 block mb-3">Желаемая дата</label><input id="formVisitDateCalc" name="visit_date" type="date" class="premium-input"></div>
-<div><label for="formVisitTimeCalc" class="text-dark-200 block mb-3">Удобный интервал</label><select id="formVisitTimeCalc" name="visit_time" class="premium-select"><option value="">Согласовать с инженером</option><option>08:00–12:00</option><option>12:00–16:00</option><option>16:00–20:00</option><option>20:00–22:00</option></select></div>
+<div><label for="formVisitDateCalc" class="text-dark-200 block mb-3">Желаемая дата выезда</label><select id="formVisitDateCalc" name="visit_date" class="premium-select"><option value="">Согласовать дату с инженером</option></select></div>
+<div><label for="formVisitTimeCalc" class="text-dark-200 block mb-3">Время выездов</label><select id="formVisitTimeCalc" name="visit_time" class="premium-select"><option>10:00–17:00 (МСК)</option></select></div>
 </div>
 </fieldset>
 <input type="hidden" name="_subject" value="Новая заявка с сайта">
@@ -1201,6 +1210,7 @@ gtag('config', 'G-N8MS3M4K7Y');
 <div class="text-dark-400 text-sm mb-2">Время работы</div>
 <div class="text-white font-bold text-lg">Пн-Вс: 8:00 - 22:00</div>
 <div class="text-dark-500 text-sm mt-1">Без выходных</div>
+<div class="text-dark-300 text-sm mt-3">Выезды: Пн–Пт, 10:00–17:00 (МСК). Приём обращений: ежедневно 08:00–22:00.</div>
 </div>
 </div>
 </div>
@@ -1252,7 +1262,7 @@ gtag('config', 'G-N8MS3M4K7Y');
 <p class="text-dark-600 text-xs" style="color:#94a3b8">© 2026 Отопление от Саши Белого. Все права защищены.</p>
 </div>
 </footer>
-<script src="/js/app.js?v=20261230-visit-request"></script>
+<script src="/js/app.js?v=20261230-weekday-visits"></script>
 <!-- FAQ Section -->
 
 <!-- FAQ Schema -->

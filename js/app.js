@@ -1112,11 +1112,32 @@ function scrollToContact() {
 
 // ==================== ФОРМА ====================
 const visitDateInput = document.getElementById('formVisitDateCalc');
-function earliestVisitDate() {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+function visitDates(now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+    }).formatToParts(now);
+    const part = name => parts.find(p => p.type === name).value;
+    const day = new Date(Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day'))));
+    if (Number(part('hour')) >= 17) day.setUTCDate(day.getUTCDate() + 1);
+    const dates = [];
+    const label = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    while (dates.length < 15) {
+        if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) {
+            dates.push({ value: day.toISOString().slice(0, 10), label: label.format(day) });
+        }
+        day.setUTCDate(day.getUTCDate() + 1);
+    }
+    return dates;
 }
-visitDateInput.min = earliestVisitDate();
-visitDateInput.addEventListener('input', () => visitDateInput.setCustomValidity(''));
+function refreshVisitDates() {
+    const selected = visitDateInput.value;
+    visitDateInput.replaceChildren(new Option('Согласовать дату с инженером', ''));
+    visitDates().forEach(date => visitDateInput.add(new Option(date.label, date.value)));
+    visitDateInput.value = [...visitDateInput.options].some(o => o.value === selected) ? selected : '';
+}
+refreshVisitDates();
+visitDateInput.addEventListener('focus', refreshVisitDates);
+visitDateInput.addEventListener('change', () => visitDateInput.setCustomValidity(''));
 document.getElementById('leadFormCalc').addEventListener('submit', async function(e) {
     e.preventDefault();
     const form = this;
@@ -1128,8 +1149,7 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
     const address = String(formData.get('address') || '').trim();
     const objectType = String(formData.get('object_type') || '');
     const visitDate = String(formData.get('visit_date') || '');
-    visitDateInput.min = earliestVisitDate();
-    visitDateInput.setCustomValidity(visitDate && visitDate < visitDateInput.min ? 'Выберите сегодняшнюю или будущую дату.' : '');
+    visitDateInput.setCustomValidity(visitDate && !visitDates().some(date => date.value === visitDate) ? 'Выберите ближайший будний день по графику выездов.' : '');
     if (!form.reportValidity()) return;
     const visitTime = String(formData.get('visit_time') || 'Согласовать с инженером');
     const errorBox = document.getElementById('formErrorCalc');
@@ -1173,6 +1193,7 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
             document.getElementById('formErrorCalc').classList.add('hidden');
         }, 6000);
     } finally {
+        visitDateInput.setCustomValidity('');
         submitBtn.textContent = originalBtnText;
         form.querySelector('button[type="submit"]').disabled = false;
     }
