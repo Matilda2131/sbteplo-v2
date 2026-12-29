@@ -1111,6 +1111,12 @@ function scrollToContact() {
 }
 
 // ==================== ФОРМА ====================
+const visitDateInput = document.getElementById('formVisitDateCalc');
+function earliestVisitDate() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+visitDateInput.min = earliestVisitDate();
+visitDateInput.addEventListener('input', () => visitDateInput.setCustomValidity(''));
 document.getElementById('leadFormCalc').addEventListener('submit', async function(e) {
     e.preventDefault();
     const form = this;
@@ -1119,6 +1125,26 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
     const name = formData.get('name') || '';
     const phone = formData.get('phone') || '';
     const message = formData.get('message') || '';
+    const address = String(formData.get('address') || '').trim();
+    const objectType = String(formData.get('object_type') || '');
+    const visitDate = String(formData.get('visit_date') || '');
+    visitDateInput.min = earliestVisitDate();
+    visitDateInput.setCustomValidity(visitDate && visitDate < visitDateInput.min ? 'Выберите сегодняшнюю или будущую дату.' : '');
+    if (!form.reportValidity()) return;
+    const visitTime = String(formData.get('visit_time') || 'Согласовать с инженером');
+    const errorBox = document.getElementById('formErrorCalc');
+    errorBox.classList.add('hidden');
+    try {
+        if (Date.now() - Number(localStorage.getItem('sb_last_lead') || 0) < 60000) {
+            errorBox.querySelector('h3').textContent = 'Заявка уже отправлена. Повторите через минуту, если нужны изменения.';
+            errorBox.classList.remove('hidden');
+            return;
+        }
+    } catch (_) {}
+    const comment = [message, 'Адрес: ' + address, 'Тип объекта: ' + objectType,
+        'Желаемая дата: ' + (visitDate || 'Согласовать с инженером'),
+        'Желаемый интервал: ' + visitTime,
+        'Заявка на выезд, время требует подтверждения инженером.'].filter(Boolean).join('\n');
 
     const originalBtnText = submitBtn.textContent;
     submitBtn.textContent = 'Отправляем...';
@@ -1128,9 +1154,10 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
         const res = await fetch(BACKEND_URL + '/api/lead', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: name, phone: phone, comment: message || 'Заявка с сайта', form: 'contact' })
+            body: JSON.stringify({ name: name, phone: phone, comment: comment, form: 'contact' })
         });
         if (!res.ok) throw new Error('bad status ' + res.status);
+        try { localStorage.setItem('sb_last_lead', String(Date.now())); } catch (_) {}
 
         form.classList.add('hidden');
         document.getElementById('formSuccessCalc').classList.remove('hidden');
@@ -1140,6 +1167,7 @@ document.getElementById('leadFormCalc').addEventListener('submit', async functio
             form.reset();
         }, 4000);
     } catch (err) {
+        errorBox.querySelector('h3').textContent = 'Не получилось отправить';
         document.getElementById('formErrorCalc').classList.remove('hidden');
         setTimeout(() => {
             document.getElementById('formErrorCalc').classList.add('hidden');
